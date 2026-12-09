@@ -563,3 +563,7 @@ class ModalBanner {
         }
     }
 }
+
+document.addEventListener('DOMContentLoaded', function(){
+    const modalBanner = new ModalBanner(document.querySelector('.modalBanner'));
+});
