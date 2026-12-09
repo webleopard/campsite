@@ -135,3 +135,230 @@ header .logo img{
         text-decoration: underline dotted;
     }
 }
+
+/* ===== modalBanner ===== */
+
+.modalBanner {
+    --mb-margin: 24px;                 /* отступ от краёв окна */
+    --mb-alpha: 0.72;                  /* непрозрачность чёрного фона */
+    --mb-accent: #ffc247;
+    --mb-ink: #101318;
+    --mb-paper: #f6f7f9;
+    --mb-radius: 12px;
+    --mb-close-size: 42px;
+    /* крестик чуть выступает за угол баннера, но никогда за край окна */
+    --mb-close-out: max(0px, min(16px, calc(var(--mb-margin) - 6px)));
+
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--mb-margin);
+    background: rgba(0, 0, 0, var(--mb-alpha));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@supports ((backdrop-filter: blur(5px)) or (-webkit-backdrop-filter: blur(5px))) {
+    .modalBanner {
+        -webkit-backdrop-filter: blur(5px) saturate(0.9);
+        backdrop-filter: blur(5px) saturate(0.9);
+    }
+}
+
+.modalBanner[hidden] { display: none; }
+.modalBanner:focus { outline: none; }
+.modalBanner--open { opacity: 1; }
+.modalBanner--closing {
+    opacity: 0;
+    transition-duration: 0.22s;
+    pointer-events: none;
+}
+
+/* --- фигура: всегда меньше окна, вписывается пропорционально --- */
+
+.modalBanner__figure {
+    position: relative;
+    margin: 0;
+    line-height: 0;
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+    transition: transform 0.45s cubic-bezier(0.2, 1.1, 0.3, 1), opacity 0.3s ease;
+}
+.modalBanner--open .modalBanner__figure { opacity: 1; transform: none; }
+.modalBanner--closing .modalBanner__figure {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+    transition-duration: 0.22s;
+}
+
+.modalBanner__link { display: block; cursor: pointer; }
+.modalBanner__link:focus-visible {
+    outline: 2px solid var(--mb-accent);
+    outline-offset: 4px;
+    border-radius: var(--mb-radius);
+}
+
+.modalBanner__media {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - var(--mb-margin) * 2);
+    max-height: calc(100vh - var(--mb-margin) * 2);
+    max-height: calc(100dvh - var(--mb-margin) * 2);
+    border-radius: var(--mb-radius);
+    box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.6),
+        0 6px 24px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.07);
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* --- крестик: появляется только после задержки --- */
+
+.modalBanner__close {
+    position: absolute;
+    top: calc(-1 * var(--mb-close-out));
+    right: calc(-1 * var(--mb-close-out));
+    z-index: 2;
+    width: var(--mb-close-size);
+    height: var(--mb-close-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    background: rgba(16, 19, 24, 0.82);
+    color: var(--mb-paper);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.4) rotate(-90deg);
+    transition:
+        transform 0.38s cubic-bezier(0.3, 1.6, 0.5, 1),
+        opacity 0.25s ease,
+        background-color 0.2s ease,
+        color 0.2s ease,
+        visibility 0s linear 0.38s;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+.modalBanner__close--ready {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition:
+        transform 0.38s cubic-bezier(0.3, 1.6, 0.5, 1),
+        opacity 0.25s ease,
+        background-color 0.2s ease,
+        color 0.2s ease,
+        visibility 0s;
+}
+.modalBanner__close--ready:hover {
+    background: var(--mb-paper);
+    color: var(--mb-ink);
+    transform: rotate(90deg) scale(1.05);
+}
+.modalBanner__close--ready:active { transform: rotate(90deg) scale(0.92); }
+.modalBanner__close:focus-visible {
+    outline: 2px solid var(--mb-accent);
+    outline-offset: 3px;
+}
+.modalBanner__close svg { width: 16px; height: 16px; display: block; }
+
+/* --- кольцо-таймер на месте будущего крестика: убывает + секунды --- */
+
+.modalBanner__timer {
+    position: absolute;
+    top: calc(-1 * var(--mb-close-out));
+    right: calc(-1 * var(--mb-close-out));
+    z-index: 1;
+    width: var(--mb-close-size);
+    height: var(--mb-close-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.6);
+    transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
+.modalBanner__timer--active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), visibility 0s;
+}
+.modalBanner__timer--done {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.25);
+    transition: opacity 0.3s ease 0.05s, transform 0.35s ease 0.05s, visibility 0s linear 0.4s;
+}
+.modalBanner__timer-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+.modalBanner__timer-track {
+    fill: rgba(16, 19, 24, 0.82);
+    stroke: rgba(255, 255, 255, 0.25);
+    stroke-width: 2.5;
+}
+.modalBanner__timer-progress {
+    fill: none;
+    stroke: var(--mb-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(255, 194, 71, 0.5));
+}
+.modalBanner__timer-count {
+    position: relative;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--mb-paper);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- «подсказка» при клике по фону / ESC до появления крестика --- */
+
+@keyframes modalBanner-nudge {
+    0%, 100% { transform: none; }
+    35% { transform: scale(1.015); }
+    70% { transform: scale(0.995); }
+}
+.modalBanner__figure--nudge { animation: modalBanner-nudge 0.34s ease; }
+
+/* --- блокировка прокрутки страницы с компенсацией скроллбара --- */
+
+html.modalBanner-lock { overflow: hidden; }
+html.modalBanner-lock body { padding-right: var(--mb-scrollbar, 0px); }
+
+@media (max-width: 600px) {
+    .modalBanner {
+        --mb-close-size: 38px;
+        --mb-radius: 10px;
+    }
+    .modalBanner__timer-count { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modalBanner,
+    .modalBanner__figure,
+    .modalBanner__close,
+    .modalBanner__timer { transition-duration: 0.01s !important; }
+    .modalBanner__figure--nudge { animation: none; }
+}
