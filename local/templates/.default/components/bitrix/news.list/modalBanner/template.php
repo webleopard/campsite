@@ -31,8 +31,8 @@ $this->AddDeleteAction($arItem['ID'], $arItem['DELETE_LINK'], CIBlock::GetArrayB
      data-close-delay="5"
      data-countdown="Y"
      data-remember-on="close"
-     data-cookie-prefix="modal_banner_"
-     data-cookie-days="1">
+     data-cookie-prefix="modal_banner_session_"
+     data-cookie-days="0">
 
     <figure class="modalBanner__figure">
         <?if(!empty($arItem["DISPLAY_PROPERTIES"]['LINK'])):?><a class="modalBanner__link" href="<?=$arItem["DISPLAY_PROPERTIES"]['LINK']['VALUE']?>" <?/*target="_blank"*/?> rel="noopener noreferrer"><?endif?>

@@ -17,6 +17,7 @@
  *
  * Когда писать куку — data-remember-on: close (по умолчанию) или show.
  * Срок жизни — data-cookie-ttl (секунды) или data-cookie-days (дни, можно дробные).
+ * Значение 0 — сессионная cookie (до закрытия браузера).
  * Отсчёт до появления крестика — отдельный, data-close-delay, у каждого баннера свой.
  *
  * Приоритет: опция конструктора → data-атрибут → значение по умолчанию.
@@ -168,7 +169,9 @@ class ModalBanner {
 
         const ttlSeconds = num(this.options.cookieTtl ?? attr('data-cookie-ttl'), null);
         const days = num(this.options.cookieDays ?? attr('data-cookie-days'), 30);
-        const ttl = Math.max(1, ttlSeconds !== null ? ttlSeconds : days * 86400) * 1000;
+
+        const sessionCookie = ttlSeconds === 0 || (ttlSeconds === null && days === 0);
+        const ttl = sessionCookie ? 0 : Math.max(1, ttlSeconds !== null ? ttlSeconds : days * 86400) * 1000;
 
         const rememberRaw = this.options.rememberOn ?? attr('data-remember-on');
         const rememberOn = String(rememberRaw ?? 'close').trim().toLowerCase() === 'show' ? 'show' : 'close';
@@ -190,11 +193,16 @@ class ModalBanner {
 
     _remember() {
         if (!this._cfg.id) return 0;
-        const until = Date.now() + this._cfg.ttl;
+
+        const until = this._cfg.ttl > 0
+            ? Date.now() + this._cfg.ttl
+            : Number.MAX_SAFE_INTEGER;
+
         document.cookie = this._cfg.cookieName + '=' + until +
-            '; expires=' + new Date(until).toUTCString() +
+            (this._cfg.ttl > 0 ? '; expires=' + new Date(until).toUTCString() : '') +
             '; path=/; SameSite=Lax' +
             (window.location.protocol === 'https:' ? '; Secure' : '');
+
         return until;
     }
 
